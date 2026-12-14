@@ -1,0 +1,36 @@
+package main
+
+import (
+	"log"
+	"os"
+
+	"github.com/jndaf31/gator-rss/internal/config"
+)
+
+type state struct {
+	configPtr *config.Config
+}
+
+func main() {
+	c, err := config.Read()
+	if err != nil {
+		log.Fatal(err)
+	}
+	var s = &state{configPtr: &c}
+	var cmdList = commands{commandsList: make(map[string]func(*state, command) error)}
+
+	cmdList.register("login", handlerLogin)
+
+	input := os.Args
+	if len(input) < 2 {
+		log.Fatal("not enough arguments")
+	}
+
+	err = cmdList.run(s,
+		command{
+			name: input[1],
+			args: input[2:]})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
