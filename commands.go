@@ -9,11 +9,6 @@ type command struct {
 	args []string
 }
 
-var login = command{
-	name: "login",
-	args: []string{"username"},
-}
-
 type commands struct {
 	commandsList map[string]func(*state, command) error
 }
@@ -23,6 +18,7 @@ func (c *commands) run(s *state, cmd command) error {
 	if ok {
 		return f(s, cmd)
 	}
+
 	return fmt.Errorf("invalid command: '%q'", cmd.name)
 }
 

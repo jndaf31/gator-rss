@@ -2,4 +2,7 @@
 skills/
 *.db*
 *.json
-.*
+.gitignore
+sql/
+database/
+*.sum
