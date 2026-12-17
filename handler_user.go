@@ -99,7 +99,6 @@ func handlerUsers(s *state, cmd command) error {
 		} else {
 			fmt.Println("*", u)
 		}
-
 	}
 	return nil
 }

@@ -30,6 +30,9 @@ func main() {
 	cmdList.register("register", handlerRegister)
 	cmdList.register("reset", handlerReset)
 	cmdList.register("users", handlerUsers)
+	cmdList.register("agg", handlerAgg)
+	cmdList.register("addfeed", handlerAddfeed)
+	cmdList.register("feeds", handlerFeeds)
 
 	input := os.Args
 	if len(input) < 2 {
