@@ -9,12 +9,7 @@ import (
 	"github.com/jndaf31/gator-rss/internal/database"
 )
 
-func handlerAddfeed(s *state, cmd command) error {
-	usr, err := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
+func handlerAddfeed(s *state, cmd command, usr database.User) error {
 	if len(cmd.args) != 2 {
 		return fmt.Errorf("usage: %s <name> <url>\n", cmd.name)
 	}
@@ -36,7 +31,7 @@ func handlerAddfeed(s *state, cmd command) error {
 	fmt.Printf("%s just created a feed:\n", usr.Name)
 	printFeed(feed, usr)
 
-	err = handlerFollow(s, command{"follow", []string{cmd.args[1]}})
+	err = handlerFollow(s, command{"follow", []string{cmd.args[1]}}, usr)
 	if err != nil {
 		return err
 	}

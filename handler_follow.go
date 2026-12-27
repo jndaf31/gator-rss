@@ -9,12 +9,7 @@ import (
 	"github.com/jndaf31/gator-rss/internal/database"
 )
 
-func handlerFollow(s *state, cmd command) error {
-	usr, err := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
+func handlerFollow(s *state, cmd command, usr database.User) error {
 	if len(cmd.args) != 1 {
 		return fmt.Errorf("usage: %s <url>", cmd.name)
 	}
@@ -41,16 +36,7 @@ func handlerFollow(s *state, cmd command) error {
 	return nil
 }
 
-func handlerFollowing(s *state, cmd command) error {
-	usr, err := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
-	if err != nil {
-		return err
-	}
-
-	if len(cmd.args) != 0 {
-		return fmt.Errorf("usage: %s", cmd.name)
-	}
-
+func handlerFollowing(s *state, cmd command, usr database.User) error {
 	flwList, err := s.db.GetFeedFollowsForUser(context.Background(), usr.ID)
 	if err != nil {
 		return fmt.Errorf("couldn't get follows: %w", err)

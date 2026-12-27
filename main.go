@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"os"
@@ -31,10 +32,10 @@ func main() {
 	cmdList.register("reset", handlerReset)
 	cmdList.register("users", handlerUsers)
 	cmdList.register("agg", handlerAgg)
-	cmdList.register("addfeed", handlerAddfeed)
+	cmdList.register("addfeed", middlewareLoggedIn(handlerAddfeed))
 	cmdList.register("feeds", handlerFeeds)
-	cmdList.register("follow", handlerFollow)
-	cmdList.register("following", handlerFollowing)
+	cmdList.register("follow", middlewareLoggedIn(handlerFollow))
+	cmdList.register("following", middlewareLoggedIn(handlerFollowing))
 
 	input := os.Args
 	if len(input) < 2 {
@@ -47,5 +48,16 @@ func main() {
 			args: input[2:]})
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+func middlewareLoggedIn(h func(s *state, cmd command, u database.User) error) func(*state, command) error {
+	return func(s *state, cmd command) error {
+		usr, err := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
+		if err != nil {
+			return err
+		}
+
+		return h(s, cmd, usr)
 	}
 }
