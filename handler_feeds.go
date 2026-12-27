@@ -9,39 +9,14 @@ import (
 	"github.com/jndaf31/gator-rss/internal/database"
 )
 
-var agg = command{
-	name: "agg",
-	args: []string{},
-}
-var addfeed = command{
-	name: "addfeed",
-	args: []string{"name", "url"},
-}
-
-var feeds = command{
-	name: "feeds",
-	args: []string{},
-}
-
-func getUserID(s *state) uuid.UUID {
-	uid, _ := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
-	return uid.ID
-}
-func handlerAgg(s *state, cmd command) error {
-	if len(cmd.args) != len(agg.args) {
-		return fmt.Errorf("expected %v arguments (%+v)", len(agg.args), agg.args)
-	}
-	feed, err := fetchFeed(context.Background(), "https://www.wagslane.dev/index.xml")
+func handlerAddfeed(s *state, cmd command) error {
+	usr, err := s.db.GetUser(context.Background(), s.configPtr.CurrentUserName)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%+v", feed)
-	return nil
-}
 
-func handlerAddfeed(s *state, cmd command) error {
-	if len(cmd.args) != len(addfeed.args) {
-		return fmt.Errorf("expected %v arguments (%+v)", len(addfeed.args), addfeed.args)
+	if len(cmd.args) != 2 {
+		return fmt.Errorf("usage: %s <name> <url>\n", cmd.name)
 	}
 
 	newFeed := database.CreateFeedParams{
@@ -50,26 +25,47 @@ func handlerAddfeed(s *state, cmd command) error {
 		UpdatedAt: time.Now(),
 		Name:      cmd.args[0],
 		Url:       cmd.args[1],
-		UserID:    getUserID(s),
+		UserID:    usr.ID,
 	}
+
 	feed, err := s.db.CreateFeed(context.Background(), newFeed)
+	if err != nil {
+		return fmt.Errorf("couldn't create feed: %w", err)
+	}
+
+	fmt.Printf("%s just created a feed:\n", usr.Name)
+	printFeed(feed, usr)
+
+	err = handlerFollow(s, command{"follow", []string{cmd.args[1]}})
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%+v\n", feed)
+
 	return nil
 }
 
 func handlerFeeds(s *state, cmd command) error {
-	if len(cmd.args) != len(feeds.args) {
-		return fmt.Errorf("expected %v arguments (%+v)", len(feeds.args), feeds.args)
-	}
 	feedsRow, err := s.db.Feeds(context.Background())
 	if err != nil {
-		return err
+		return fmt.Errorf("couldn't get feeds: %w", err)
 	}
+
+	if len(feedsRow) == 0 {
+		fmt.Printf("No feeds found.\n")
+		return nil
+	}
+
 	for _, f := range feedsRow {
-		fmt.Printf("%+v\n", f)
+		fmt.Printf("* Name: %s\n", f.FeedName)
+		fmt.Printf("* URL: %s\n", f.Url)
+		fmt.Printf("* Created by: %s\n\n", f.UserName)
 	}
 	return nil
+}
+
+func printFeed(f database.Feed, u database.User) {
+	fmt.Printf("* ID: %v\n", f.ID)
+	fmt.Printf("* Name: %v\n", f.Name)
+	fmt.Printf("* URL: %v\n", f.Url)
+	fmt.Printf("* Created by: %v\n", u.Name)
 }
