@@ -36,6 +36,7 @@ func main() {
 	cmdList.register("feeds", handlerFeeds)
 	cmdList.register("follow", middlewareLoggedIn(handlerFollow))
 	cmdList.register("following", middlewareLoggedIn(handlerFollowing))
+	cmdList.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 
 	input := os.Args
 	if len(input) < 2 {
